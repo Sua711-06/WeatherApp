@@ -12,19 +12,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = DarkGray,
+    primary = BlueDark,
     secondary = BlueMedium,
     tertiary = BlueLight,
-    background = DarkGray,
-    surface = DarkGray
+    background = DarkGray
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = BlueMedium,
     secondary = BlueMedium,
     tertiary = BlueLight,
-    background = DarkGray,
-    surface = DarkGray
+    background = LightGray
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),

@@ -9,7 +9,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,8 +34,13 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             WeatherAppTheme {
-                Surface (modifier = Modifier.fillMaxWidth().background(color = MaterialTheme.colorScheme.background)) {
-                    NavBar(Message("hello","World"))
+                Surface (modifier = Modifier.fillMaxSize()) {
+                    Column (modifier = Modifier.fillMaxSize()) {
+                        NavBar(Message("this is","a header"))
+                        Body(Message("but this","is a body"))
+                        BaseBar(Message("and this is","a footer"))
+                    }
+
                 }
             }
         }
@@ -45,8 +52,7 @@ data class Message(val header: String, val body: String)
 
 @Composable
 fun NavBar(msg: Message){
-    Row(modifier = Modifier.background(color = MaterialTheme.colorScheme.primary).padding(top=24.dp, start = 16.dp, end = 16.dp, bottom = 8.dp)) {
-
+    Row(modifier = Modifier.fillMaxWidth().background(color = MaterialTheme.colorScheme.primary).padding(top=24.dp, start = 16.dp, end = 16.dp, bottom = 8.dp)) {
         Image(
             painter = painterResource(id = R.drawable.testpic),
             contentDescription = "test",
@@ -54,6 +60,7 @@ fun NavBar(msg: Message){
                 .size(40.dp)
                 .clip(CircleShape)
                 .border(1.5.dp, MaterialTheme.colorScheme.secondary, CircleShape)
+                .align(Alignment.CenterVertically)
         )
         Spacer(modifier = Modifier.weight(1f))
         Column {
@@ -62,5 +69,24 @@ fun NavBar(msg: Message){
             Text(text=msg.body, modifier = Modifier.align(alignment = Alignment.End))
         }
     }
+}
 
+@Composable
+fun Body(msg: Message){
+    Column(modifier = Modifier.fillMaxWidth().background(color = MaterialTheme.colorScheme.background)) {
+        Text(text = msg.header)
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(text = msg.body)
+    }
+}
+
+@Composable
+fun BaseBar(msg: Message){
+    Row(modifier = Modifier.fillMaxWidth().background(color = MaterialTheme.colorScheme.primary).padding(top=24.dp, start = 16.dp, end = 16.dp, bottom = 8.dp)){
+        Column {
+            Text(text = msg.header)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = msg.body)
+        }
+    }
 }
