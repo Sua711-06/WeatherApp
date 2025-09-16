@@ -15,14 +15,20 @@ private val DarkColorScheme = darkColorScheme(
     primary = BlueDark,
     secondary = BlueMedium,
     tertiary = BlueLight,
-    background = DarkGray
+    background = DarkGray,
+    onBackground = White,
+    onPrimary = White,
+    onSecondary = White,
+    surface = DarkGray,
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = BlueMedium,
+    primary = BlueLight,
     secondary = BlueMedium,
-    tertiary = BlueLight,
-    background = LightGray
+    tertiary = BlueDark,
+    background = LightGray,
+    onBackground = Black,
+    onPrimary = Black
 
     /* Other default colors to override
     background = Color(0xFFFFFBFE),
