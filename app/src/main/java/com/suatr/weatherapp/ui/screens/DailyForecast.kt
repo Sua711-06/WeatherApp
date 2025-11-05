@@ -55,10 +55,9 @@ fun DailyForecast(mainViewModel: MainViewModel) {
                                 .aspectRatio(1f)
                         )
                         Text(text = "High: ${forecast.day.maxtemp_c}°C, Low: ${forecast.day.mintemp_c}°C")
-                        Text(text = "Condition: ${forecast.day.condition.text}")
                         Text(text = "Precipitation: ${forecast.day.totalprecip_mm}mm with ${forecast.day.daily_chance_of_rain}% probability")
-                        Text(text = "Wind: ${forecast.day.maxwind_kph} km/h")
-                        Text(text = "Humidity: ${forecast.day.avghumidity}%")
+                        Text(text = "${forecast.day.maxwind_kph} km/h Winds")
+                        Text(text = "${forecast.day.avghumidity}% Humidity")
                     }
                 }
                 //endregion

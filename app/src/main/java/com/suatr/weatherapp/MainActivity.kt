@@ -1,6 +1,9 @@
 package com.suatr.weatherapp
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
@@ -30,13 +33,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -45,10 +51,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.google.accompanist.permissions.ExperimentalPermissionsApi
+import com.google.accompanist.permissions.isGranted
+import com.google.accompanist.permissions.rememberPermissionState
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
 import com.suatr.weatherapp.ui.screens.CurrentWeather
 import com.suatr.weatherapp.ui.screens.DailyForecast
 import com.suatr.weatherapp.ui.theme.WeatherAppTheme
-
 
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
@@ -70,9 +81,53 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalPermissionsApi::class)
+@Composable
+fun GetLocation(mainViewModel: MainViewModel) {
+    // Remember the permission state(asking for Fine location)
+    val permissionState = rememberPermissionState(Manifest.permission.ACCESS_FINE_LOCATION)
+
+    if (permissionState.status.isGranted) {
+        Log.i("TESTING", "Hurray, permission granted!")
+
+        // Get Location
+        val currentContext = LocalContext.current
+        val fusedLocationClient = LocationServices.getFusedLocationProviderClient(currentContext)
+
+        if (ContextCompat.checkSelfPermission(
+                currentContext,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED)
+        {
+            val cancellationTokenSource = CancellationTokenSource()
+
+            Log.i("TESTING", "Requesting location...")
+
+            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, cancellationTokenSource.token)
+                .addOnSuccessListener { location ->
+                    if (location != null) {
+                        mainViewModel.getWeather(location.latitude, location.longitude)
+                        Log.i("TESTING", "Success: ${location.latitude} ${location.longitude}")
+
+                    }
+                    else {
+                        Log.i("TESTING", "Problem encountered: Location returned null")
+                    }
+                }
+        }
+    }
+    else {
+        // Run a side-effect (coroutine) to get permission. The permission popup.
+        LaunchedEffect(permissionState){
+            permissionState.launchPermissionRequest()
+        }
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DisplayUI(mainViewModel: MainViewModel) {
+    GetLocation(mainViewModel = mainViewModel)
     val navController = rememberNavController()
     val weather by mainViewModel.weather.collectAsState()
 

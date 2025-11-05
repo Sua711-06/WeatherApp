@@ -11,28 +11,23 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 class MainViewModel : ViewModel() {
+
+
     private val _weather = MutableStateFlow<Weather?>(null)
     val weather = _weather.asStateFlow()
 
-    val retrofit = Retrofit.Builder()
+    private val retrofit = Retrofit.Builder()
         .baseUrl("https://api.weatherapi.com")
         .addConverterFactory(GsonConverterFactory.create())
         .build()
 
-    val weatherService: WeatherService = retrofit.create(WeatherService::class.java)
+    private val weatherService: WeatherService = retrofit.create(WeatherService::class.java)
 
-    init {
+    fun getWeather(lat: Double, lon: Double) {
         viewModelScope.launch {
-            val weather = weatherService.getWeather(apiKey = "7cc626bca9a1402287f163419250511", location = "40.7128,-74.0060", days = 7)
+            val location = "$lat,$lon"
+            val weather = weatherService.getWeather(apiKey = "7cc626bca9a1402287f163419250511", location = location, days = 7)
             _weather.value = weather
         }
     }
-    fun getWeather() {
-        viewModelScope.launch {
-            val weather = weatherService.getWeather(apiKey = "7cc626bca9a1402287f163419250511", location = "40.7128,-74.0060", days = 7)
-            _weather.value = weather
-        }
-    }
-
-
 }
