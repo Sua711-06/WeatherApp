@@ -1,87 +1,38 @@
 package com.suatr.weatherapp
 
 import androidx.lifecycle.ViewModel
-import com.suatr.weatherapp.models.Current
-import com.suatr.weatherapp.models.Forecast
+import androidx.lifecycle.viewModelScope
 import com.suatr.weatherapp.models.Weather
+import com.suatr.weatherapp.services.WeatherService
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class MainViewModel : ViewModel() {
-    lateinit var weather: Weather
+    private val _weather = MutableStateFlow<Weather?>(null)
+    val weather = _weather.asStateFlow()
+
+    val retrofit = Retrofit.Builder()
+        .baseUrl("https://api.weatherapi.com")
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
+    val weatherService: WeatherService = retrofit.create(WeatherService::class.java)
 
     init {
-        loadWeather()
+        viewModelScope.launch {
+            val weather = weatherService.getWeather(apiKey = "7cc626bca9a1402287f163419250511", location = "40.7128,-74.0060", days = 7)
+            _weather.value = weather
+        }
     }
-
-    fun getWeatherImage(condition: String): Int {
-        when (condition) {
-            "Sunny" -> {
-                return R.drawable.weathericons_clear_day
-            }
-            "Cloudy" -> {
-                return R.drawable.weathericons_cloudy
-            }
-            "Rainy" -> {
-                return R.drawable.weathericons_rainy_3
-            }
-            else -> {
-                return R.drawable.interfaceicons_link_break
-            }
+    fun getWeather() {
+        viewModelScope.launch {
+            val weather = weatherService.getWeather(apiKey = "7cc626bca9a1402287f163419250511", location = "40.7128,-74.0060", days = 7)
+            _weather.value = weather
         }
     }
 
-    private fun loadWeather() {
-        val current = Current(
-            weatherImage = getWeatherImage("Sunny"),
-            condition = "Sunny",
-            temperature = 25,
-            precipitationType = "None",
-            precipitationAmount = 0.0,
-            windDirection = "SW",
-            windSpeed = 15
-        )
 
-        val forecast = listOf(
-            Forecast(
-                date = "Tomorrow",
-                weatherImage = getWeatherImage("Rainy"),
-                tempHigh = 22,
-                tempLow = 18,
-                condition = "Rainy",
-                precipitationType = "Rain",
-                precipitationAmount = 5.0,
-                precipitationProbability = 80,
-                windDirection = "NE",
-                windSpeed = 20,
-                humidity = 70
-            ),
-            Forecast(
-                date = "Day after tomorrow",
-                weatherImage = getWeatherImage("Cloudy"),
-                tempHigh = 24,
-                tempLow = 20,
-                condition = "Cloudy",
-                precipitationType = "None",
-                precipitationAmount = 0.0,
-                precipitationProbability = 20,
-                windDirection = "S",
-                windSpeed = 10,
-                humidity = 60
-            ),
-            Forecast(
-                date = "In 3 days",
-                weatherImage = getWeatherImage("Partly Cloudy"),
-                tempHigh = 26,
-                tempLow = 21,
-                condition = "Partly Cloudy",
-                precipitationType = "None",
-                precipitationAmount = 0.0,
-                precipitationProbability = 10,
-                windDirection = "W",
-                windSpeed = 12,
-                humidity = 55
-            )
-        )
-
-        weather = Weather(current = current, forecast = forecast)
-    }
 }

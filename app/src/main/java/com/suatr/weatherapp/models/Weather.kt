@@ -1,30 +1,113 @@
 package com.suatr.weatherapp.models
 
+// Based on the structure from example.json
+
 data class Weather(
+    val location: Location,
     val current: Current,
-    val forecast: List<Forecast>
+    val forecast: ForecastObject
+)
+
+data class Location(
+    val name: String,
+    val region: String,
+    val country: String,
+    val lat: Double,
+    val lon: Double,
+    val tz_id: String,
+    val localtime_epoch: Long,
+    val localtime: String
 )
 
 data class Current(
-    val weatherImage: Int,
-    val condition: String,
-    val temperature: Int,
-    val precipitationType: String,
-    val precipitationAmount: Double,
-    val windDirection: String,
-    val windSpeed: Int
+    val last_updated: String,
+    val temp_c: Double,
+    val temp_f: Double,
+    val is_day: Int,
+    val condition: Condition,
+    val wind_mph: Double,
+    val wind_kph: Double,
+    val wind_degree: Int,
+    val wind_dir: String,
+    val precip_mm: Double,
+    val humidity: Int,
+    val cloud: Int,
+    val feelslike_c: Double,
+    val feelslike_f: Double
 )
 
-data class Forecast(
+data class ForecastObject(
+    val forecastday: List<ForecastDay>
+)
+
+data class ForecastDay(
     val date: String,
-    val weatherImage: Int,
-    val tempHigh: Int,
-    val tempLow: Int,
-    val condition: String,
-    val precipitationType: String,
-    val precipitationAmount: Double,
-    val precipitationProbability: Int,
-    val windDirection: String,
-    val windSpeed: Int,
-    val humidity: Int
+    val date_epoch: Long,
+    val day: Day,
+    val hour: List<Hour>
+)
+
+data class Day(
+    val maxtemp_c: Double,
+    val maxtemp_f: Double,
+    val mintemp_c: Double,
+    val mintemp_f: Double,
+    val avgtemp_c: Double,
+    val avgtemp_f: Double,
+    val maxwind_mph: Double,
+    val maxwind_kph: Double,
+    val totalprecip_mm: Double,
+    val totalprecip_in: Double,
+    val totalsnow_cm: Double,
+    val avgvis_km: Double,
+    val avgvis_miles: Double,
+    val avghumidity: Int,
+    val daily_will_it_rain: Int,
+    val daily_chance_of_rain: Int,
+    val daily_will_it_snow: Int,
+    val daily_chance_of_snow: Int,
+    val condition: Condition,
+    val uv: Double
+)
+
+data class Hour(
+    val time_epoch: Long,
+    val time: String,
+    val temp_c: Double,
+    val temp_f: Double,
+    val is_day: Int,
+    val condition: Condition,
+    val wind_mph: Double,
+    val wind_kph: Double,
+    val wind_degree: Int,
+    val wind_dir: String,
+    val pressure_mb: Double,
+    val pressure_in: Double,
+    val precip_mm: Double,
+    val precip_in: Double,
+    val humidity: Int,
+    val cloud: Int,
+    val feelslike_c: Double,
+    val feelslike_f: Double,
+    val windchill_c: Double,
+    val windchill_f: Double,
+    val heatindex_c: Double,
+    val heatindex_f: Double,
+    val dewpoint_c: Double,
+    val dewpoint_f: Double,
+    val will_it_rain: Int,
+    val chance_of_rain: Int,
+    val will_it_snow: Int,
+    val chance_of_snow: Int,
+    val vis_km: Double,
+    val vis_miles: Double,
+    val gust_mph: Double,
+    val gust_kph: Double,
+    val uv: Double
+)
+
+data class Condition(
+    val text: String,
+    val icon: String,
+    val code: Int? = null
 )

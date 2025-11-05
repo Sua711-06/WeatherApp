@@ -30,13 +30,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -47,8 +48,6 @@ import androidx.navigation.compose.rememberNavController
 import com.suatr.weatherapp.ui.screens.CurrentWeather
 import com.suatr.weatherapp.ui.screens.DailyForecast
 import com.suatr.weatherapp.ui.theme.WeatherAppTheme
-import androidx.core.splashscreen.SplashScreen
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 
 class MainActivity : ComponentActivity() {
@@ -75,6 +74,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun DisplayUI(mainViewModel: MainViewModel) {
     val navController = rememberNavController()
+    val weather by mainViewModel.weather.collectAsState()
 
     Scaffold(
         topBar = {
@@ -93,7 +93,7 @@ fun DisplayUI(mainViewModel: MainViewModel) {
                             .padding(end = 16.dp, start = 16.dp),
                         contentAlignment = Alignment.CenterStart,
 
-                    ) {
+                        ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth(),
@@ -108,7 +108,7 @@ fun DisplayUI(mainViewModel: MainViewModel) {
                             }
                             Spacer(Modifier.weight(1f))
                             Text(
-                                text = "location",
+                                text = weather?.location?.name ?: "Loading...",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = colorScheme.onSecondary
                             )
@@ -145,7 +145,7 @@ fun DisplayUI(mainViewModel: MainViewModel) {
                 containerColor = colorScheme.primary,
                 contentColor = colorScheme.onPrimary,
 
-            ) {
+                ) {
                 NavigationBar (
                     containerColor = colorScheme.primary,
                     contentColor = colorScheme.onPrimary
@@ -182,14 +182,14 @@ fun DisplayUI(mainViewModel: MainViewModel) {
             }
         }
     ) { innerPadding ->
-        NavHost(navController = navController, startDestination = "current", modifier = androidx.compose.ui.Modifier.padding(
+        NavHost(navController = navController, startDestination = "current", modifier = Modifier.padding(
             innerPadding
         )) {
             composable("current") {
-                CurrentWeather(navController = navController, mainViewModel = mainViewModel)
+                CurrentWeather(mainViewModel = mainViewModel)
             }
             composable("forecast") {
-                DailyForecast(navController = navController, mainViewModel = mainViewModel)
+                DailyForecast(mainViewModel = mainViewModel)
             }
         }
     }
