@@ -47,11 +47,15 @@ import androidx.navigation.compose.rememberNavController
 import com.suatr.weatherapp.ui.screens.CurrentWeather
 import com.suatr.weatherapp.ui.screens.DailyForecast
 import com.suatr.weatherapp.ui.theme.WeatherAppTheme
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+
 
 class MainActivity : ComponentActivity() {
     private val mainViewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         setContent {
             WeatherAppTheme {
